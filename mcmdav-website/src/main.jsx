@@ -5,6 +5,8 @@ import {
   ExternalLink, GraduationCap, Mail, MapPin, Menu, MessageCircle, Phone,
   Search, Send, Sparkles, X
 } from 'lucide-react';
+import ContentPage, { ContactForm } from './pages.jsx';
+import collegeLogo from './assets/college-logo.png';
 import './styles.css';
 
 const photos = {
@@ -19,7 +21,7 @@ const photos = {
     'https://davkangra.in/wp-content/uploads/2026/03/DSC_1132.jpg',
     'https://davkangra.in/wp-content/uploads/2026/03/DSC_1130.jpg'
   ],
-  principal: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=700&q=85',
+  principal: 'https://davkangra.in/wp-content/uploads/2024/06/principal.webp',
   activities: [
     'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=500&q=80',
     'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=500&q=80',
@@ -73,6 +75,13 @@ const events = [
   ['16', 'Apr', 'Declamation Contest', '2:00 pm']
 ];
 
+const appPages = new Set(['home', 'activities', 'downloads', 'gallery', 'about', 'nirf', 'naac', 'iqac', 'iiqa', 'contact']);
+
+function getCurrentPage() {
+  const route = window.location.hash.match(/^#\/([a-z-]+)\/?$/);
+  return route && appPages.has(route[1]) ? route[1] : 'home';
+}
+
 function getChatResponse(question) {
   const text = question.toLowerCase();
   if (/admission|apply|eligib|application/.test(text)) {
@@ -114,11 +123,11 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [activePage, setActivePage] = useState(getCurrentPage);
   const [activeNotice, setActiveNotice] = useState('Important Dates');
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
-  const [contactStatus, setContactStatus] = useState('');
   const [chatMessages, setChatMessages] = useState([{
     id: 0,
     role: 'assistant',
@@ -126,18 +135,28 @@ function App() {
   }]);
   const chatMessagesRef = useRef(null);
   const nav = [
-    ['Home', 'home'], ['Activities', 'activities'], ['Downloads', 'notices'],
-    ['Gallery', 'news'], ['About Us', 'about'], ['NIRF', 'programs'],
-    ['NAAC', 'programs'], ['IQAC', 'about'], ['Contact Us', 'contact']
+    ['Home', 'home'], ['Activities', 'activities'], ['Downloads', 'downloads'],
+    ['Gallery', 'gallery'], ['About Us', 'about'], ['NIRF', 'nirf'],
+    ['NAAC', 'naac'], ['IQAC', 'iqac'], ['IIQA', 'iiqa'], ['Contact Us', 'contact']
   ];
 
   useEffect(() => {
-    if (heroPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (activePage !== 'home' || heroPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => {
       setSlide((current) => (current + 1) % photos.hero.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [heroPaused]);
+  }, [activePage, heroPaused]);
+
+  useEffect(() => {
+    const updatePage = () => {
+      setActivePage(getCurrentPage());
+      setMenuOpen(false);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', updatePage);
+    return () => window.removeEventListener('hashchange', updatePage);
+  }, []);
 
   useEffect(() => {
     const revealItems = document.querySelectorAll('.reveal');
@@ -157,16 +176,36 @@ function App() {
     }, { threshold: 0.12 });
     revealItems.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, []);
+  }, [activePage]);
 
   useEffect(() => {
     const messages = chatMessagesRef.current;
     if (chatOpen && messages) messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
   }, [chatMessages, chatOpen]);
 
+  const navigate = (page) => {
+    setMenuOpen(false);
+    const targetHash = `#/${appPages.has(page) ? page : 'home'}`;
+    if (window.location.hash === targetHash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    window.location.hash = targetHash;
+  };
+
   const scrollTo = (id) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (activePage !== 'home') {
+      window.location.hash = '#/home';
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 100);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const sendChatMessage = (message = chatInput) => {
@@ -179,18 +218,6 @@ function App() {
       { id: messages.length + 1, role: 'assistant', ...reply }
     ]);
     setChatInput('');
-  };
-
-  const handleContactSubmit = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get('name') || '').trim();
-    const email = String(formData.get('email') || '').trim();
-    const subject = String(formData.get('subject') || '').trim();
-    const message = String(formData.get('message') || '').trim();
-    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    setContactStatus('Your email app should open with this message ready. Review it and press Send there; the website does not send or store it.');
-    window.location.href = `mailto:info@davkangra.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -219,13 +246,13 @@ function App() {
 
       <header className="site-header">
         <div className="nav-inner page-width">
-          <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); scrollTo('home'); }}>
-            <span className="brand-seal"><GraduationCap size={27} /></span>
+          <a className="brand" href="#/home" onClick={(event) => { event.preventDefault(); navigate('home'); }}>
+            <span className="brand-seal"><img src={collegeLogo} alt="" /></span>
             <span><b>MCM D.A.V. College</b><small>Kangra(Himachal Pradesh)</small></span>
           </a>
           <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
             {nav.map(([label, id]) => (
-              <a key={label} href={'#' + id} onClick={(event) => { event.preventDefault(); scrollTo(id); }}>{label}</a>
+              <a key={label} href={`#/${id}`} aria-current={activePage === id ? 'page' : undefined} className={activePage === id ? 'is-active' : ''} onClick={(event) => { event.preventDefault(); navigate(id); }}>{label}</a>
             ))}
           </nav>
           <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
@@ -235,6 +262,8 @@ function App() {
       </header>
 
       <main>
+        {activePage === 'home' ? (
+          <>
         <section className="hero" id="home" onMouseEnter={() => setHeroPaused(true)} onMouseLeave={() => setHeroPaused(false)} aria-roledescription="carousel" aria-label="College highlights">
           <img className="hero-image" key={photos.hero[slide]} src={photos.hero[slide]} alt="" aria-hidden="true" />
           <div className="hero-content page-width">
@@ -396,19 +425,13 @@ function App() {
                 <div><span><MapPin size={18} /></span><div><small>VISIT</small><b>Kangra, Himachal Pradesh 176001</b></div></div>
               </div>
             </div>
-            <form className="contact-form" onSubmit={handleContactSubmit}>
-              <div className="form-heading"><h3>Send us a message</h3><span>We’ll help point you in the right direction.</span></div>
-              <div className="form-row">
-                <label>Your name<input name="name" type="text" autoComplete="name" placeholder="e.g. Aanya Sharma" maxLength="80" required /></label>
-                <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength="254" required /></label>
-              </div>
-              <label>What’s this about?<input name="subject" type="text" placeholder="Admissions, courses, general question…" maxLength="120" required /></label>
-              <label>Your message<textarea name="message" rows="5" placeholder="Tell us how we can help…" maxLength="3000" required /></label>
-              <button className="contact-submit" type="submit">Continue to email <ArrowRight size={17} /></button>
-              <p className="form-note" aria-live="polite">{contactStatus || 'Your email app will open to send this message. The website does not store form submissions.'}</p>
-            </form>
+            <ContactForm />
           </div>
         </section>
+          </>
+        ) : (
+          <ContentPage page={activePage} onNavigate={navigate} />
+        )}
       </main>
 
       <footer className="footer" id="footer">
@@ -479,7 +502,8 @@ function SectionTitle({ title }) {
 }
 
 function FooterLinks({ title, links }) {
-  return <div className="footer-links"><h3>{title}</h3>{links.map((link) => <a href="https://davkangra.in/" key={link}><ChevronRight size={14} />{link}</a>)}</div>;
+  const routes = { IQAC: 'iqac', IIQA: 'iiqa', NAAC: 'naac' };
+  return <div className="footer-links"><h3>{title}</h3>{links.map((link) => <a href={routes[link] ? `#/${routes[link]}` : 'https://davkangra.in/'} key={link}><ChevronRight size={14} />{link}</a>)}</div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
