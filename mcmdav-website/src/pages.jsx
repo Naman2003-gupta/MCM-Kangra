@@ -46,6 +46,8 @@ const activityPhotos = [
 }));
 
 const pageInfo = {
+  courses: ['Find the path that fits you', 'Explore undergraduate and postgraduate programs offered at MCM DAV College, Kangra.'],
+  apply: ['Course application', 'Start your admission enquiry with the college.'],
   activities: ['Campus life, beyond the classroom', 'A glimpse of the people, moments, and milestones that bring the MCM DAV community together.'],
   downloads: ['Downloads & student resources', 'Find college forms and resources in one easy-to-browse place.'],
   gallery: ['Moments from MCM DAV', 'A visual collection of campus gatherings, celebrations, and student life.'],
@@ -64,6 +66,8 @@ const qualityLinks = [
 ];
 
 const pageLabels = {
+  courses: 'Courses',
+  apply: 'Apply',
   activities: 'Activities',
   downloads: 'Downloads',
   gallery: 'Gallery',
@@ -136,6 +140,8 @@ export default function ContentPage({ page, onNavigate }) {
       </section>
 
       <div className="page-width subpage-body">
+        {page === 'courses' && <CoursesPage />}
+        {page === 'apply' && <ApplicationPage initialCourse={window.location.hash.replace(/^#\/apply\/?/, '')} />}
         {page === 'downloads' && <DownloadsPage filter={downloadFilter} setFilter={setDownloadFilter} />}
         {page === 'gallery' && <GalleryPage onOpenImage={setLightboxIndex} />}
         {page === 'about' && <AboutPage onNavigate={onNavigate} />}
@@ -167,6 +173,142 @@ function PageSectionHeading({ eyebrow, title, copy }) {
       <h2>{title}</h2>
       {copy && <p>{copy}</p>}
     </div>
+  );
+}
+
+function CoursesPage() {
+  const undergraduate = [
+    ['Bachelor of Arts', 'Arts / Humanities / Languages', 'CBCS'],
+    ['B.Sc.', 'Physical Sciences / Life Sciences', 'CBCS'],
+    ['BHM', 'Hotel Management', 'Self Financing · 60 Seats'],
+    ['B.Com.', 'Commerce / Management', 'Self Financing'],
+    ['B.C.A.', 'Bachelor of Computer Applications', 'Self Financing · 60 Seats']
+  ];
+  const postgraduate = [
+    ['PGDCA', 'Post Graduate Diploma in Computer Applications', '60 Seats'],
+    ['MBA', 'Master of Business Administration', '60 Seats'],
+    ['M.Sc. Zoology', 'Post Graduate Science Program', '50 Seats'],
+    ['M.Sc. Physics', 'Post Graduate Science Program', '50 Seats'],
+    ['M.Sc. Mathematics', 'Post Graduate Science Program', '50 Seats'],
+    ['M.Sc. Botany', 'Post Graduate Science Program', '50 Seats'],
+    ['M.A. English', 'Post Graduate Arts Program', '50 Seats'],
+    ['M.Sc. Chemistry', 'Post Graduate Science Program', '50 Seats'],
+    ['M.Com', 'Master of Commerce', '50 Seats']
+  ];
+
+  const toSlug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const CourseCard = ({ title, detail, meta, tone }) => (
+    <a className={`course-card ${tone}`} href={`#/apply/${toSlug(title)}`}>
+      <span className="course-card-icon"><GraduationCap size={31} strokeWidth={1.8} /></span>
+      <div>
+        <small>{meta}</small>
+        <h3>{title}</h3>
+        <p>{detail}</p>
+      </div>
+      <ArrowRight className="course-card-arrow" size={18} />
+    </a>
+  );
+
+  return (
+    <section className="courses-content">
+      <PageSectionHeading eyebrow="ACADEMIC PROGRAMS" title="Choose your next step" copy="Study pathways designed to build knowledge, confidence, and a future-ready skill set." />
+
+      <div className="course-section-heading">
+        <span className="course-section-number">01</span>
+        <div><small>FOUNDATION & DEGREE STUDIES</small><h2>Undergraduate Program</h2></div>
+      </div>
+      <div className="course-grid undergraduate-grid">
+        {undergraduate.map(([title, detail, meta]) => (
+          <CourseCard key={title} title={title} detail={detail} meta={meta} tone="sage" />
+        ))}
+      </div>
+
+      <div className="course-section-heading postgraduate-heading">
+        <span className="course-section-number">02</span>
+        <div><small>ADVANCED SPECIALIZATION</small><h2>Post Graduate Program</h2></div>
+      </div>
+      <div className="course-grid postgraduate-grid">
+        {postgraduate.map(([title, detail, meta]) => (
+          <CourseCard key={title} title={title} detail={detail} meta={meta} tone="forest" />
+        ))}
+      </div>
+
+      <div className="courses-help">
+        <div><span>Need help choosing?</span><h3>Get guidance from the college office.</h3></div>
+        <a href="#/contact" className="page-action">Contact the college <ArrowRight size={17} /></a>
+      </div>
+    </section>
+  );
+}
+
+const applicationCourses = [
+  'BA', 'B.A.', 'BCA', 'BBA', 'B.J.M.C.', 'B.M.M.',
+  'B.Sc. (I.T.)', 'B.Sc. (C.S.)', 'B.Sc. (Eco)', 'B.Sc. (Biotech)',
+  'B.Sc. (Med)', 'B.Sc. (Non Med)', 'B.Sc.', 'B.Com (Regular)',
+  'B.Com (Professional)', 'BHM', 'B.Com', 'PGDCA', 'PGDTT',
+  'M.Com', 'M.Sc. (Math)', 'M.Sc. (C.S.)', 'M.Sc. (Phy)',
+  'M.Sc. (Zoology)', 'M.Sc. (Botany)', 'M.Sc. (Chemistry)',
+  'M.A. (Eco)', 'M.A. (Eng)', 'M.A. (Hindi)', 'M.A. (Hist)',
+  'M.A. (Punj)', 'MBA', 'Bachelor of Arts', 'M.A. English',
+  'M.Sc. Physics', 'M.Sc. Mathematics'
+];
+
+function toCourseSlug(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function ApplicationPage({ initialCourse }) {
+  const initialSlug = initialCourse || '';
+  const matchedCourse = applicationCourses.find((course) => toCourseSlug(course) === initialSlug);
+  const [selectedCourse, setSelectedCourse] = useState(matchedCourse || 'B.A.');
+  const [status, setStatus] = useState('');
+
+  const handleCourseChange = (event) => {
+    const course = event.target.value;
+    setSelectedCourse(course);
+    window.location.hash = `/apply/${toCourseSlug(course)}`;
+  };
+
+  const handleApplicationSubmit = (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get('name') || '').trim();
+    const fatherName = String(form.get('fatherName') || '').trim();
+    const city = String(form.get('city') || '').trim();
+    const mobile = String(form.get('mobile') || '').trim();
+    const email = String(form.get('email') || '').trim();
+    const message = String(form.get('message') || '').trim();
+    const body = `Course: ${selectedCourse}\nName: ${name}\nFather's Name: ${fatherName}\nCity: ${city}\nMobile: ${mobile}\nEmail: ${email}\n\n${message}`;
+    setStatus('Your email app should open with this application enquiry ready. Review it and press Send.');
+    window.location.href = `mailto:info@davkangra.in?subject=${encodeURIComponent(`Admission enquiry - ${selectedCourse}`)}&body=${encodeURIComponent(body)}`;
+  };
+
+  return (
+    <section className="application-content">
+      <PageSectionHeading eyebrow="ADMISSION ENQUIRY" title={`Apply for ${selectedCourse}`} copy="Share your details and the college office will help you with the next admission steps." />
+      <form className="application-form" onSubmit={handleApplicationSubmit}>
+        <div className="application-form-heading">
+          <span><GraduationCap size={22} /></span>
+          <div><small>APPLICATION DETAILS</small><h3>{selectedCourse}</h3></div>
+        </div>
+        <div className="application-form-grid">
+          <label>Your name<input name="name" type="text" placeholder="Enter your full name" maxLength="80" required /></label>
+          <label>Father’s name<input name="fatherName" type="text" placeholder="Enter father’s name" maxLength="80" required /></label>
+          <label>
+            Select course
+            <select name="course" value={selectedCourse} onChange={handleCourseChange}>
+              {applicationCourses.map((course) => <option value={course} key={course}>{course}</option>)}
+            </select>
+          </label>
+          <label>City<input name="city" type="text" placeholder="Enter your city" maxLength="80" required /></label>
+          <label>Mobile<input name="mobile" type="tel" placeholder="Enter mobile number" autoComplete="tel" pattern="[0-9 +()-]{7,20}" required /></label>
+          <label>Email<input name="email" type="email" placeholder="you@example.com" maxLength="254" required /></label>
+          <label className="application-message">Message<textarea name="message" rows="5" placeholder="Please provide any course or admission details you would like us to know…" maxLength="3000" required /></label>
+        </div>
+        <button className="application-submit" type="submit">Submit application enquiry <ArrowRight size={17} /></button>
+        <p className="application-status" aria-live="polite">{status || 'Submitting opens your email app. The website does not store application details.'}</p>
+      </form>
+    </section>
   );
 }
 
