@@ -4,6 +4,7 @@ import {
   ExternalLink, FileText, GraduationCap, Image as ImageIcon,
   Mail, MapPin, Phone, ShieldCheck, X
 } from 'lucide-react';
+import { courses, getCourseBySlug } from './courseData.js';
 
 const collegeImages = [
   'DSC_0386', 'DSC_0408', 'DSC_0423', 'DSC_0433', 'DSC_0440', 'DSC_0452',
@@ -112,7 +113,11 @@ export function ContactForm() {
 export default function ContentPage({ page, onNavigate }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [downloadFilter, setDownloadFilter] = useState('All');
-  const [title, subtitle] = pageInfo[page] || pageInfo.about;
+  const courseSlug = window.location.hash.replace(/^#\/(?:courses|apply)\/?/, '');
+  const routeCourse = (page === 'courses' || page === 'apply') ? getCourseBySlug(courseSlug) : null;
+  const [fallbackTitle, fallbackSubtitle] = pageInfo[page] || pageInfo.about;
+  const title = routeCourse ? routeCourse.name : fallbackTitle;
+  const subtitle = routeCourse ? routeCourse.overview : fallbackSubtitle;
   const bannerPhoto = page === 'gallery' || page === 'activities'
     ? 'https://davkangra.in/wp-content/uploads/2024/06/DSC_0518-copy-min.webp'
     : 'https://davkangra.in/wp-content/uploads/2025/03/DSC_1026.jpg';
@@ -140,8 +145,8 @@ export default function ContentPage({ page, onNavigate }) {
       </section>
 
       <div className="page-width subpage-body">
-        {page === 'courses' && <CoursesPage />}
-        {page === 'apply' && <ApplicationPage initialCourse={window.location.hash.replace(/^#\/apply\/?/, '')} />}
+        {page === 'courses' && (routeCourse ? <CourseDetailsPage course={routeCourse} /> : courseSlug ? <CourseNotFound /> : <CoursesPage />)}
+        {page === 'apply' && <ApplicationPage initialCourse={courseSlug} />}
         {page === 'downloads' && <DownloadsPage filter={downloadFilter} setFilter={setDownloadFilter} />}
         {page === 'gallery' && <GalleryPage onOpenImage={setLightboxIndex} />}
         {page === 'about' && <AboutPage onNavigate={onNavigate} />}
@@ -177,33 +182,16 @@ function PageSectionHeading({ eyebrow, title, copy }) {
 }
 
 function CoursesPage() {
-  const undergraduate = [
-    ['Bachelor of Arts', 'Arts / Humanities / Languages', 'CBCS'],
-    ['B.Sc.', 'Physical Sciences / Life Sciences', 'CBCS'],
-    ['BHM', 'Hotel Management', 'Self Financing · 60 Seats'],
-    ['B.Com.', 'Commerce / Management', 'Self Financing'],
-    ['B.C.A.', 'Bachelor of Computer Applications', 'Self Financing · 60 Seats']
-  ];
-  const postgraduate = [
-    ['PGDCA', 'Post Graduate Diploma in Computer Applications', '60 Seats'],
-    ['MBA', 'Master of Business Administration', '60 Seats'],
-    ['M.Sc. Zoology', 'Post Graduate Science Program', '50 Seats'],
-    ['M.Sc. Physics', 'Post Graduate Science Program', '50 Seats'],
-    ['M.Sc. Mathematics', 'Post Graduate Science Program', '50 Seats'],
-    ['M.Sc. Botany', 'Post Graduate Science Program', '50 Seats'],
-    ['M.A. English', 'Post Graduate Arts Program', '50 Seats'],
-    ['M.Sc. Chemistry', 'Post Graduate Science Program', '50 Seats'],
-    ['M.Com', 'Master of Commerce', '50 Seats']
-  ];
+  const undergraduate = courses.filter((item) => item.category === 'Undergraduate');
+  const postgraduate = courses.filter((item) => item.category === 'Postgraduate');
 
-  const toSlug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  const CourseCard = ({ title, detail, meta, tone }) => (
-    <a className={`course-card ${tone}`} href={`#/apply/${toSlug(title)}`}>
+  const CourseCard = ({ course, tone }) => (
+    <a className={`course-card ${tone}`} href={`#/courses/${course.id}`}>
       <span className="course-card-icon"><GraduationCap size={31} strokeWidth={1.8} /></span>
       <div>
-        <small>{meta}</small>
-        <h3>{title}</h3>
-        <p>{detail}</p>
+        <small>{course.category} Program</small>
+        <h3>{course.shortName}</h3>
+        <p>{course.duration} · {course.totalSemesters} Semesters</p>
       </div>
       <ArrowRight className="course-card-arrow" size={18} />
     </a>
@@ -218,8 +206,8 @@ function CoursesPage() {
         <div><small>FOUNDATION & DEGREE STUDIES</small><h2>Undergraduate Program</h2></div>
       </div>
       <div className="course-grid undergraduate-grid">
-        {undergraduate.map(([title, detail, meta]) => (
-          <CourseCard key={title} title={title} detail={detail} meta={meta} tone="sage" />
+        {undergraduate.map((course) => (
+          <CourseCard key={course.id} course={course} tone="sage" />
         ))}
       </div>
 
@@ -228,8 +216,8 @@ function CoursesPage() {
         <div><small>ADVANCED SPECIALIZATION</small><h2>Post Graduate Program</h2></div>
       </div>
       <div className="course-grid postgraduate-grid">
-        {postgraduate.map(([title, detail, meta]) => (
-          <CourseCard key={title} title={title} detail={detail} meta={meta} tone="forest" />
+        {postgraduate.map((course) => (
+          <CourseCard key={course.id} course={course} tone="forest" />
         ))}
       </div>
 
@@ -241,32 +229,109 @@ function CoursesPage() {
   );
 }
 
-const applicationCourses = [
-  'BA', 'B.A.', 'BCA', 'BBA', 'B.J.M.C.', 'B.M.M.',
-  'B.Sc. (I.T.)', 'B.Sc. (C.S.)', 'B.Sc. (Eco)', 'B.Sc. (Biotech)',
-  'B.Sc. (Med)', 'B.Sc. (Non Med)', 'B.Sc.', 'B.Com (Regular)',
-  'B.Com (Professional)', 'BHM', 'B.Com', 'PGDCA', 'PGDTT',
-  'M.Com', 'M.Sc. (Math)', 'M.Sc. (C.S.)', 'M.Sc. (Phy)',
-  'M.Sc. (Zoology)', 'M.Sc. (Botany)', 'M.Sc. (Chemistry)',
-  'M.A. (Eco)', 'M.A. (Eng)', 'M.A. (Hindi)', 'M.A. (Hist)',
-  'M.A. (Punj)', 'MBA', 'Bachelor of Arts', 'M.A. English',
-  'M.Sc. Physics', 'M.Sc. Mathematics'
-];
+const applicationCourses = courses.map((item) => item.applicationName);
 
-function toCourseSlug(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function formatFee(value) {
+  return value === null || value === undefined ? 'To be confirmed' : `₹${value.toLocaleString('en-IN')}`;
 }
 
-function ApplicationPage({ initialCourse }) {
-  const initialSlug = initialCourse || '';
-  const matchedCourse = applicationCourses.find((course) => toCourseSlug(course) === initialSlug);
-  const [selectedCourse, setSelectedCourse] = useState(matchedCourse || 'B.A.');
+function CourseNotFound() {
+  return (
+    <section className="course-not-found">
+      <GraduationCap size={38} />
+      <h2>Course not found</h2>
+      <p>This course link is unavailable. Please return to the courses page to choose an offered program.</p>
+      <a className="page-action" href="#/courses">View all courses <ArrowRight size={17} /></a>
+    </section>
+  );
+}
+
+function CourseDetailsPage({ course }) {
+  const scrollToApplication = () => {
+    document.getElementById('course-application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <section className="course-details-content">
+      <div className="course-details-intro">
+        <div>
+          <span className="eyebrow"><i></i>{course.category.toUpperCase()} PROGRAM</span>
+          <h2>{course.name}</h2>
+        </div>
+        <button className="course-apply-button" type="button" onClick={scrollToApplication}>Apply Now <ArrowRight size={17} /></button>
+      </div>
+
+      <div className="course-info-grid">
+        <article><span><GraduationCap size={21} /></span><div><small>COURSE NAME</small><b>{course.shortName}</b></div></article>
+        <article><span><BadgeCheck size={21} /></span><div><small>DURATION</small><b>{course.duration}</b></div></article>
+        <article><span><BookOpen size={21} /></span><div><small>TOTAL SEMESTERS</small><b>{course.totalSemesters} Semesters</b></div></article>
+        <article className="course-eligibility"><span><ShieldCheck size={21} /></span><div><small>ELIGIBILITY</small><b>{course.eligibility}</b></div></article>
+      </div>
+
+      <div className="course-overview-grid">
+        <section className="course-overview-card">
+          <PageSectionHeading eyebrow="COURSE OVERVIEW" title="What you will study" />
+          <p>{course.overview}</p>
+        </section>
+        <section className="course-highlights-card">
+          <PageSectionHeading eyebrow="COURSE HIGHLIGHTS" title="Key learning areas" />
+          <ul>{course.highlights.map((highlight) => <li key={highlight}><span><BadgeCheck size={15} /></span>{highlight}</li>)}</ul>
+        </section>
+      </div>
+
+      <section className="course-fee-section">
+        <PageSectionHeading eyebrow="FEE INFORMATION" title="Semester-wise fee structure" copy={course.fees.note} />
+        <div className="fee-table-wrap">
+          <table className="fee-table">
+            <thead><tr><th>Semester</th><th>Tuition Fee</th><th>Admission Fee</th><th>Examination Fee</th><th>Other Charges</th><th>Semester Total</th></tr></thead>
+            <tbody>
+              {course.fees.semesters.map((fee) => (
+                <tr key={fee.semester}>
+                  <td data-label="Semester"><b>{fee.semester}</b></td>
+                  <td data-label="Tuition Fee">{formatFee(fee.tuitionFee)}</td>
+                  <td data-label="Admission Fee">{formatFee(fee.admissionFee)}</td>
+                  <td data-label="Examination Fee">{formatFee(fee.examinationFee)}</td>
+                  <td data-label="Other Charges">{formatFee(fee.otherCharges)}</td>
+                  <td data-label="Semester Total"><b>{formatFee(fee.total)}</b></td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr><td colSpan="5">Total course fee</td><td>{formatFee(course.fees.totalCourseFee)}</td></tr></tfoot>
+          </table>
+        </div>
+        <p className="fee-disclaimer"><ShieldCheck size={15} /> Fee values are placeholders and must be confirmed by the college office.</p>
+      </section>
+
+      <section className="course-syllabus-section">
+        <span className="course-syllabus-icon"><FileText size={25} /></span>
+        <div>
+          <small>COURSE SYLLABUS</small>
+          <h3>{course.name}</h3>
+          {course.syllabusUrl ? <p>The official syllabus is available for download.</p> : <p>A verified syllabus PDF is not available in the current website files.</p>}
+        </div>
+        {course.syllabusUrl
+          ? <a className="syllabus-download" href={course.syllabusUrl} download><ArrowDownToLine size={17} /> Download Syllabus</a>
+          : <span className="syllabus-coming-soon">Syllabus Coming Soon</span>}
+      </section>
+
+      <div id="course-application-form" className="course-application-anchor">
+        <ApplicationForm course={course} />
+      </div>
+    </section>
+  );
+}
+
+function ApplicationForm({ course }) {
+  const [selectedCourse, setSelectedCourse] = useState(course.applicationName);
   const [status, setStatus] = useState('');
 
+  useEffect(() => setSelectedCourse(course.applicationName), [course]);
+
   const handleCourseChange = (event) => {
-    const course = event.target.value;
-    setSelectedCourse(course);
-    window.location.hash = `/apply/${toCourseSlug(course)}`;
+    const applicationName = event.target.value;
+    setSelectedCourse(applicationName);
+    const nextCourse = courses.find((item) => item.applicationName === applicationName);
+    if (nextCourse) window.location.hash = `/courses/${nextCourse.id}`;
   };
 
   const handleApplicationSubmit = (event) => {
@@ -294,12 +359,7 @@ function ApplicationPage({ initialCourse }) {
         <div className="application-form-grid">
           <label>Your name<input name="name" type="text" placeholder="Enter your full name" maxLength="80" required /></label>
           <label>Father’s name<input name="fatherName" type="text" placeholder="Enter father’s name" maxLength="80" required /></label>
-          <label>
-            Select course
-            <select name="course" value={selectedCourse} onChange={handleCourseChange}>
-              {applicationCourses.map((course) => <option value={course} key={course}>{course}</option>)}
-            </select>
-          </label>
+          <label>Select course<select name="course" value={selectedCourse} onChange={handleCourseChange}>{applicationCourses.map((name) => <option value={name} key={name}>{name}</option>)}</select></label>
           <label>City<input name="city" type="text" placeholder="Enter your city" maxLength="80" required /></label>
           <label>Mobile<input name="mobile" type="tel" placeholder="Enter mobile number" autoComplete="tel" pattern="[0-9 +()-]{7,20}" required /></label>
           <label>Email<input name="email" type="email" placeholder="you@example.com" maxLength="254" required /></label>
@@ -310,6 +370,12 @@ function ApplicationPage({ initialCourse }) {
       </form>
     </section>
   );
+}
+
+function ApplicationPage({ initialCourse }) {
+  const routeCourse = getCourseBySlug(initialCourse);
+  if (initialCourse && !routeCourse) return <CourseNotFound />;
+  return <CourseDetailsPage course={routeCourse || courses[0]} />;
 }
 
 function DownloadsPage({ filter, setFilter }) {
