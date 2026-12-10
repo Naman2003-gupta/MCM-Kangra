@@ -75,11 +75,16 @@ const events = [
   ['16', 'Apr', 'Declamation Contest', '2:00 pm']
 ];
 
-const appPages = new Set(['home', 'activities', 'downloads', 'gallery', 'about', 'nirf', 'naac', 'iqac', 'iiqa', 'contact']);
+const appPages = new Set(['home', 'courses', 'apply', 'activities', 'downloads', 'gallery', 'about', 'nirf', 'naac', 'iqac', 'iiqa', 'contact']);
 
 function getCurrentPage() {
-  const route = window.location.hash.match(/^#\/([a-z-]+)\/?$/);
+  const route = window.location.hash.match(/^#\/([a-z-]+)(?:\/[a-z0-9-]+)?\/?$/);
   return route && appPages.has(route[1]) ? route[1] : 'home';
+}
+
+function getApplicationCourse() {
+  const route = window.location.hash.match(/^#\/apply\/([a-z0-9-]+)\/?$/);
+  return route ? route[1] : '';
 }
 
 function getChatResponse(question) {
@@ -94,7 +99,7 @@ function getChatResponse(question) {
   if (/course|program|programme|degree|subject/.test(text)) {
     return {
       text: 'The college offers undergraduate and postgraduate programs. Course availability and seat details can change, so check the official course list for the current session.',
-      link: 'https://davkangra.in/courses/',
+      link: '#/courses',
       linkText: 'View courses'
     };
   }
@@ -135,7 +140,7 @@ function App() {
   }]);
   const chatMessagesRef = useRef(null);
   const nav = [
-    ['Home', 'home'], ['Activities', 'activities'], ['Downloads', 'downloads'],
+    ['Home', 'home'], ['Courses', 'courses'], ['Activities', 'activities'], ['Downloads', 'downloads'],
     ['Gallery', 'gallery'], ['About Us', 'about'], ['NIRF', 'nirf'],
     ['NAAC', 'naac'], ['IQAC', 'iqac'], ['IIQA', 'iiqa'], ['Contact Us', 'contact']
   ];
@@ -227,7 +232,7 @@ function App() {
           <a href="tel:+911892265002"><Phone size={17} /> +91-1892-265002</a>
           <a className="top-location" href="#footer" aria-label="College location"><MapPin size={20} /></a>
           <div className="top-actions">
-            <a className="top-action apply-top" href="https://davkangra.in/">✎ Apply</a>
+            <a className="top-action apply-top" href="#/apply">✎ Apply</a>
             <button className="top-action programs-top" onClick={() => scrollTo('programs')}><GraduationCap size={16} /> Programs</button>
             <button className="top-action announcements-top" onClick={() => scrollTo('notices')}>▰ Announcements</button>
           </div>
@@ -342,7 +347,7 @@ function App() {
           <div className="program-cards ug-cards">
             <ProgramCard color="orange" title="Bachelor of Arts" detail="(Arts / Humanities / Languages)" />
             <ProgramCard color="orange" title="B.Sc." detail="(Physical Sciences / Life Sciences)" />
-            <ProgramCard color="green" title="BHM-60 Seats" detail="(Self Financing)" />
+            <ProgramCard color="green" title="BHM" detail="(Self Financing · 60 Seats)" />
             <ProgramCard color="green" title="B.Com." detail="(Commerce / Management)" />
           </div>
           <ProgramBanner image={photos.pg} title="POST GRADUATE PROGRAM" caption="We offer special Post Graduate Programs" />
@@ -352,7 +357,7 @@ function App() {
             <ProgramCard color="blue" title="M.Sc. Zoology" detail="(50 Seats)" />
             <ProgramCard color="blue" title="M.Sc. Physics" detail="(50 Seats)" />
           </div>
-          <button className="view-all" onClick={() => window.open('https://davkangra.in/courses/', '_blank', 'noopener,noreferrer')}>View All</button>
+          <a className="view-all" href="#/courses">View All</a>
         </section>
 
         <section className="activities-section reveal" id="activities">
@@ -492,7 +497,8 @@ function ProgramBanner({ image, title, caption }) {
 }
 
 function ProgramCard({ color, title, detail }) {
-  return <a className={`program-card ${color}`} href="https://davkangra.in/courses/">
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return <a className={`program-card ${color}`} href={`#/apply/${slug}`}>
     <GraduationCap size={42} fill="currentColor" strokeWidth={1.4} /><b>{title}</b><small>{detail}</small>
   </a>;
 }
@@ -502,7 +508,7 @@ function SectionTitle({ title }) {
 }
 
 function FooterLinks({ title, links }) {
-  const routes = { IQAC: 'iqac', IIQA: 'iiqa', NAAC: 'naac' };
+  const routes = { Courses: 'courses', IQAC: 'iqac', IIQA: 'iiqa', NAAC: 'naac' };
   return <div className="footer-links"><h3>{title}</h3>{links.map((link) => <a href={routes[link] ? `#/${routes[link]}` : 'https://davkangra.in/'} key={link}><ChevronRight size={14} />{link}</a>)}</div>;
 }
 
