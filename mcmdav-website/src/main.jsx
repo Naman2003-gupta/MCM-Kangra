@@ -232,7 +232,7 @@ function App() {
           <a href="tel:+911892265002"><Phone size={17} /> +91-1892-265002</a>
           <a className="top-location" href="#footer" aria-label="College location"><MapPin size={20} /></a>
           <div className="top-actions">
-            <a className="top-action apply-top" href="#/apply">✎ Apply</a>
+            <a className="top-action apply-top" href="#/courses">✎ Apply</a>
             <button className="top-action programs-top" onClick={() => scrollTo('programs')}><GraduationCap size={16} /> Programs</button>
             <button className="top-action announcements-top" onClick={() => scrollTo('notices')}>▰ Announcements</button>
           </div>
@@ -498,7 +498,16 @@ function ProgramBanner({ image, title, caption }) {
 
 function ProgramCard({ color, title, detail }) {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return <a className={`program-card ${color}`} href={`#/apply/${slug}`}>
+  const courseRoute = title === 'Bachelor of Arts' ? 'ba'
+    : title === 'B.Sc.' ? 'bsc'
+    : title === 'BHM' ? 'bhm'
+    : title === 'B.Com.' ? 'bcom'
+    : title === 'PGDCA' ? 'pgdca'
+    : title === 'MBA' ? 'mba'
+    : title === 'M.Sc. Zoology' ? 'msc-zoology'
+    : title === 'M.Sc. Physics' ? 'msc-physics'
+    : slug;
+  return <a className={`program-card ${color}`} href={`#/courses/${courseRoute}`}>
     <GraduationCap size={42} fill="currentColor" strokeWidth={1.4} /><b>{title}</b><small>{detail}</small>
   </a>;
 }
