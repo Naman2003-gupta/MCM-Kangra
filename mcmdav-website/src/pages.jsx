@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowDownToLine, ArrowRight, ArrowUpRight, BadgeCheck, BookOpen,
-  ExternalLink, FileText, GraduationCap, Image as ImageIcon,
+  ChevronLeft, ChevronRight, ExternalLink, FileText, GraduationCap, Image as ImageIcon,
   Mail, MapPin, Phone, ShieldCheck, X
 } from 'lucide-react';
 import { courses, getCourseBySlug } from './courseData.js';
+import iiqaPage01 from './assets/iiqa-page-01.png';
+import iiqaPage02 from './assets/iiqa-page-02.png';
+import iiqaPage03 from './assets/iiqa-page-03.png';
+import iiqaPage04 from './assets/iiqa-page-04.png';
+import iiqaPage05 from './assets/iiqa-page-05.png';
 
 const collegeImages = [
   'DSC_0386', 'DSC_0408', 'DSC_0423', 'DSC_0433', 'DSC_0440', 'DSC_0452',
@@ -151,10 +156,10 @@ export default function ContentPage({ page, onNavigate }) {
         {page === 'gallery' && <GalleryPage onOpenImage={setLightboxIndex} />}
         {page === 'about' && <AboutPage onNavigate={onNavigate} />}
         {page === 'activities' && <ActivitiesPage />}
-        {page === 'nirf' && <NirfPage />}
+        {page === 'nirf' && <NirfPage onNavigate={onNavigate} />}
         {page === 'naac' && <NaacPage onNavigate={onNavigate} />}
         {page === 'iqac' && <IqacPage onNavigate={onNavigate} />}
-        {page === 'iiqa' && <IiqaPage />}
+        {page === 'iiqa' && <IiqaPage onNavigate={onNavigate} />}
         {page === 'contact' && <ContactPage />}
       </div>
 
@@ -488,14 +493,46 @@ function ActivitiesPage() {
   );
 }
 
-function NirfPage() {
+function NirfPage({ onNavigate }) {
   return (
-    <section className="quality-content">
-      <PageSectionHeading eyebrow="INSTITUTIONAL INFORMATION" title="Transparency in every measure" copy="The National Institutional Ranking Framework provides a common framework for assessing higher education institutions." />
-      <div className="quality-feature">
-        <span><GraduationCap size={26} /></span>
-        <div><small>OFFICIAL COLLEGE RESOURCE</small><h3>NIRF information & reports</h3><p>For current submissions, data, and published documents, use the college’s official NIRF resource.</p></div>
-        <a href="https://davkangra.in/home/nirf/" target="_blank" rel="noreferrer">Open NIRF page <ExternalLink size={16} /></a>
+    <section className="quality-content quality-page">
+      <PageSectionHeading eyebrow="INSTITUTIONAL DATA & RANKING" title="Transparency in every measure" copy="NIRF provides a national framework for evaluating teaching, learning, resources, research, outreach, and graduation outcomes." />
+
+      <div className="quality-dashboard">
+        <div className="quality-dashboard-main">
+          <span className="quality-dashboard-icon"><GraduationCap size={28} /></span>
+          <div>
+            <small>NATIONAL RANKING FRAMEWORK</small>
+            <h2>Institutional information</h2>
+            <p>Explore the college’s current data, institutional profile, and quality resources in the modern website.</p>
+          </div>
+        </div>
+        <div className="quality-stat-grid">
+          <article><small>FRAMEWORK</small><b>NIRF</b></article>
+          <article><small>FOCUS</small><b>Quality</b></article>
+          <article><small>REPORTING</small><b>Institutional</b></article>
+        </div>
+      </div>
+
+      <div className="quality-resource-grid">
+        <article>
+          <span><BookOpen size={22} /></span>
+          <div><small>INSTITUTIONAL PROFILE</small><h3>Overview & identity</h3><p>Institutional details, academic structure, and the college’s public profile.</p></div>
+        </article>
+        <article>
+          <span><BadgeCheck size={22} /></span>
+          <div><small>REPORTING AREAS</small><h3>Teaching & outcomes</h3><p>Information covering student achievement, resources, outreach, and institutional outcomes.</p></div>
+        </article>
+        <article>
+          <span><ShieldCheck size={22} /></span>
+          <div><small>QUALITY CONTEXT</small><h3>Accreditation</h3><p>Navigate to the college’s accreditation and quality-assurance pages.</p></div>
+        </article>
+      </div>
+
+      <div className="quality-page-actions">
+        <button type="button" onClick={() => onNavigate('naac')}><span>NAAC</span><b>Accreditation updates</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('iqac')}><span>IQAC</span><b>Quality assurance</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('iiqa')}><span>IIQA</span><b>Institutional information</b><ArrowRight size={17} /></button>
       </div>
     </section>
   );
@@ -518,34 +555,100 @@ function NaacPage({ onNavigate }) {
 
 function IqacPage({ onNavigate }) {
   return (
-    <section className="quality-content">
-      <PageSectionHeading eyebrow="CONTINUOUS IMPROVEMENT" title="Internal Quality Assurance Cell" copy="The IQAC page brings together information related to the college’s ongoing quality-assurance work." />
-      <div className="quality-feature">
-        <span><BookOpen size={25} /></span>
-        <div><small>QUALITY RESOURCES</small><h3>Reports, policies & institutional updates</h3><p>Visit the college’s official IQAC resource for current reports and published information.</p></div>
-        <a href="https://davkangra.in/iqac/" target="_blank" rel="noreferrer">Official IQAC page <ExternalLink size={16} /></a>
+    <section className="quality-content quality-page">
+      <PageSectionHeading eyebrow="CONTINUOUS IMPROVEMENT" title="Internal Quality Assurance" copy="IQAC works across academic, administrative, and student-support areas to build a culture of transparent and measurable improvement." />
+
+      <div className="iqac-layout">
+        <div className="iqac-principle">
+          <span><ShieldCheck size={30} /></span>
+          <div><small>QUALITY ASSURANCE</small><h2>Plan. Improve. Measure.</h2><p>Strengthening institutional processes through coordinated planning, monitoring, and review.</p></div>
+        </div>
+        <div className="iqac-pillars">
+          <article><span>01</span><div><b>Academic quality</b><p>Curriculum, teaching, learning, and student outcomes.</p></div></article>
+          <article><span>02</span><div><b>Institutional processes</b><p>Policies, governance, documentation, and accountability.</p></div></article>
+          <article><span>03</span><div><b>Student support</b><p>Student services, wellbeing, and future-ready opportunities.</p></div></article>
+        </div>
       </div>
-      <div className="quality-link-grid">
-        <button onClick={() => onNavigate('iiqa')}><span><FileText size={20} /></span><b>IIQA information</b><ArrowRight size={17} /></button>
-        <button onClick={() => onNavigate('naac')}><span><ShieldCheck size={20} /></span><b>NAAC updates</b><ArrowRight size={17} /></button>
+
+      <div className="quality-resource-grid iqac-resource-grid">
+        <article><span><FileText size={22} /></span><div><small>DOCUMENTATION</small><h3>Reports & records</h3><p>Institutional reporting and quality-assurance documentation.</p></div></article>
+        <article><span><BadgeCheck size={22} /></span><div><small>SELF REVIEW</small><h3>Monitoring & evaluation</h3><p>Ongoing review of academic and administrative initiatives.</p></div></article>
+        <article><span><GraduationCap size={22} /></span><div><small>LEARNING CULTURE</small><h3>Academic development</h3><p>Supporting effective teaching and continuous student development.</p></div></article>
+      </div>
+
+      <div className="quality-page-actions">
+        <button type="button" onClick={() => onNavigate('iiqa')}><span>IIQA</span><b>Institutional information</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('naac')}><span>NAAC</span><b>Accreditation updates</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('nirf')}><span>NIRF</span><b>National ranking framework</b><ArrowRight size={17} /></button>
       </div>
     </section>
   );
 }
 
-function IiqaPage() {
+function IiqaPage({ onNavigate }) {
+  const iiqaPages = [iiqaPage01, iiqaPage02, iiqaPage03, iiqaPage04, iiqaPage05];
+  const [activeIiqaPage, setActiveIiqaPage] = useState(0);
+  const previousIiqaPage = () => setActiveIiqaPage((page) => (page + iiqaPages.length - 1) % iiqaPages.length);
+  const nextIiqaPage = () => setActiveIiqaPage((page) => (page + 1) % iiqaPages.length);
+
   return (
-    <section className="quality-content">
-      <PageSectionHeading eyebrow="INSTITUTIONAL PROFILE" title="A clear view of the institution" copy="Institutional Information for Quality Assessment (IIQA) is part of the college’s quality and accreditation resources." />
+    <section className="quality-content quality-page">
+      <PageSectionHeading eyebrow="INSTITUTIONAL PROFILE" title="A clear view of the institution" copy="Institutional Information for Quality Assessment presents the college profile, academic structure, governance, and accreditation information." />
+
       <div className="iiqa-facts">
         <article><small>ESTABLISHED</small><b>1975</b><span>Kangra, Himachal Pradesh</span></article>
         <article><small>AFFILIATION</small><b>HPU Shimla</b><span>Himachal Pradesh University</span></article>
         <article><small>UGC STATUS</small><b>2(f) & 12(B)</b><span>UGC Act, 1956</span></article>
       </div>
-      <div className="quality-feature">
-        <span><FileText size={25} /></span>
-        <div><small>OFFICIAL DOCUMENT</small><h3>Institutional Information for Quality Assessment</h3><p>Consult the official IIQA page for the college’s latest published information.</p></div>
-        <a href="https://davkangra.in/iiqa/" target="_blank" rel="noreferrer">View official IIQA <ExternalLink size={16} /></a>
+
+      <section className="iiqa-document-section" aria-label="IIQA document viewer">
+        <div className="iiqa-document-heading">
+          <div>
+            <span><FileText size={21} /></span>
+            <div><small>SUBMITTED DOCUMENT</small><h2>Institutional Information for Quality Assessment</h2></div>
+          </div>
+          <a href={iiqaPages[activeIiqaPage]} target="_blank" rel="noreferrer">Open page <ExternalLink size={15} /></a>
+        </div>
+
+        <div className="iiqa-document-viewer">
+          <aside className="iiqa-document-thumbnails" aria-label="IIQA document pages">
+            {iiqaPages.map((page, index) => (
+              <button
+                type="button"
+                className={activeIiqaPage === index ? 'is-active' : ''}
+                onClick={() => setActiveIiqaPage(index)}
+                key={page}
+                aria-label={`View IIQA document page ${index + 1}`}
+              >
+                <img src={page} alt="" loading="lazy" />
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </button>
+            ))}
+          </aside>
+
+          <div className="iiqa-document-stage">
+            <div className="iiqa-document-toolbar">
+              <b>Page {activeIiqaPage + 1} of {iiqaPages.length}</b>
+              <div>
+                <button type="button" onClick={previousIiqaPage} aria-label="Previous IIQA document page"><ChevronLeft size={18} /></button>
+                <button type="button" onClick={nextIiqaPage} aria-label="Next IIQA document page"><ChevronRight size={18} /></button>
+              </div>
+            </div>
+            <div className="iiqa-document-page">
+              <img
+                src={iiqaPages[activeIiqaPage]}
+                alt={`IIQA document page ${activeIiqaPage + 1}`}
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="quality-page-actions">
+        <button type="button" onClick={() => onNavigate('iqac')}><span>IQAC</span><b>Quality assurance</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('naac')}><span>NAAC</span><b>Accreditation updates</b><ArrowRight size={17} /></button>
+        <button type="button" onClick={() => onNavigate('nirf')}><span>NIRF</span><b>National ranking framework</b><ArrowRight size={17} /></button>
       </div>
     </section>
   );
