@@ -185,17 +185,43 @@ function CoursesPage() {
   const undergraduate = courses.filter((item) => item.category === 'Undergraduate');
   const postgraduate = courses.filter((item) => item.category === 'Postgraduate');
 
-  const CourseCard = ({ course, tone }) => (
-    <a className={`course-card ${tone}`} href={`#/courses/${course.id}`}>
-      <span className="course-card-icon"><GraduationCap size={31} strokeWidth={1.8} /></span>
-      <div>
-        <small>{course.category} Program</small>
-        <h3>{course.shortName}</h3>
-        <p>{course.duration} · {course.totalSemesters} Semesters</p>
-      </div>
-      <ArrowRight className="course-card-arrow" size={18} />
-    </a>
-  );
+  const CourseCard = ({ course, tone }) => {
+    const detailsUrl = `#/courses/${course.id}`;
+    const openDetails = (event) => {
+      if (event.target.closest('a')) return;
+      window.location.hash = `/courses/${course.id}`;
+    };
+    const openDetailsWithKeyboard = (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        window.location.hash = `/courses/${course.id}`;
+      }
+    };
+
+    return (
+      <article
+        className={`course-card ${tone}`}
+        role="link"
+        tabIndex="0"
+        aria-label={`View details for ${course.name}`}
+        onClick={openDetails}
+        onKeyDown={openDetailsWithKeyboard}
+      >
+        <a className="course-card-main" href={detailsUrl}>
+          <span className="course-card-icon"><GraduationCap size={31} strokeWidth={1.8} /></span>
+          <div>
+            <small>{course.category} Program</small>
+            <h3>{course.shortName}</h3>
+            <p>{course.duration} · {course.totalSemesters} Semesters</p>
+          </div>
+        </a>
+        <div className="course-card-actions">
+          <a href={detailsUrl}>View details <ArrowRight size={14} /></a>
+          <a href={`#/apply/${course.id}`}>Apply <ArrowUpRight size={14} /></a>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <section className="courses-content">

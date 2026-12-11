@@ -129,6 +129,7 @@ function App() {
   const [slide, setSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [activePage, setActivePage] = useState(getCurrentPage);
+  const [routeVersion, setRouteVersion] = useState(0);
   const [activeNotice, setActiveNotice] = useState('Important Dates');
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -156,6 +157,7 @@ function App() {
   useEffect(() => {
     const updatePage = () => {
       setActivePage(getCurrentPage());
+      setRouteVersion((version) => version + 1);
       setMenuOpen(false);
       window.scrollTo(0, 0);
     };
@@ -435,7 +437,7 @@ function App() {
         </section>
           </>
         ) : (
-          <ContentPage page={activePage} onNavigate={navigate} />
+          <ContentPage key={routeVersion} page={activePage} onNavigate={navigate} />
         )}
       </main>
 
