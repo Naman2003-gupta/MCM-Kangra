@@ -519,8 +519,22 @@ function SectionTitle({ title }) {
 }
 
 function FooterLinks({ title, links }) {
-  const routes = { Courses: 'courses', IQAC: 'iqac', IIQA: 'iiqa', NAAC: 'naac' };
-  return <div className="footer-links"><h3>{title}</h3>{links.map((link) => <a href={routes[link] ? `#/${routes[link]}` : 'https://davkangra.in/'} key={link}><ChevronRight size={14} />{link}</a>)}</div>;
+  const routes = {
+    'Anti Ragging Cell': 'iqac',
+    'IQAC': 'iqac',
+    'IIQA': 'iiqa',
+    'RTI': 'about',
+    'Women Grievance Cell': 'contact',
+    'Online Inquiry': 'contact',
+    'Grievance Redressal Cell': 'contact',
+    'Committee Against Caste And Other Types Of Discrimination': 'contact',
+    'Alumni': 'about',
+    'Result': 'downloads',
+    'Courses': 'courses',
+    'Events': 'activities',
+    'NAAC': 'naac'
+  };
+  return <div className="footer-links"><h3>{title}</h3>{links.map((link) => <a href={`#/${routes[link]}`} key={link}><ChevronRight size={14} />{link}</a>)}</div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
